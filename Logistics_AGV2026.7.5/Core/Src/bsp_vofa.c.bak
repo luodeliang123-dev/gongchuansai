@@ -1,0 +1,109 @@
+#include "bsp_vofa.h"
+#include "chassis_task.h"
+#include "FreeRTOS.h"
+#include "task.h"
+#include "main.h"
+#include "cmsis_os.h"
+#include "Motor.h"
+#include <string.h>
+#include <stdio.h>
+#include "remote.h"
+#include "PC_rx.h"
+#include "remote_task.h"
+
+//extern UART_HandleTypeDef huart5;
+extern UART_HandleTypeDef huart2;
+extern UART_HandleTypeDef huart3;
+
+static int16_t speeds[4];
+static uint8_t  speed_mask;
+
+/*============================================================
+ * VOFA+ FireWater 协议发送函数
+ * 功能：从电机返回帧中提取 4 路带符号转速，格式化后发送
+ * 协议：FireWater — 文本格式，逗号分隔，换行结尾
+ *       示例: "19,-50,30,0\n"（4 个通道，VOFA 自动解析）
+ * 说明：sprintf 阻塞发送 ~30 字符，115200 下约 2.6ms
+ *============================================================*/
+//void vofa_send_chassis(void)
+//{
+//    int16_t s0, s1, s2, s3;
+
+//    taskENTER_CRITICAL();
+//    if (rx_idle_flag == 1)
+//    {
+//        rx_idle_flag = 0;
+//        s0 = speeds[0]; s1 = speeds[1]; s2 = speeds[2]; s3 = speeds[3];
+//        taskEXIT_CRITICAL();
+
+//        char buf[64];
+//        int len = sprintf(buf, "%d,%d,%d,%d\n", s0, s1, s2, s3);
+//        HAL_UART_Transmit(&huart5, (uint8_t *)buf, len, 100);
+//    }
+//    else
+//    {
+//        taskEXIT_CRITICAL();
+//    }
+//}
+ //void vofa_send_chassis(void)
+//{
+//    static uint8_t local_buf[RX_BUF_SIZE];  // 临界区快照缓冲区
+ //   uint16_t local_len;
+//
+ //   taskENTER_CRITICAL();
+ //   if (rx_idle_flag == 1)
+//    {
+//        /* 临界区：快照 UART DMA 接收缓冲区 */
+//        local_len = rx_len;
+//        memcpy(local_buf, (void *)rx_buf, local_len);
+ //       rx_idle_flag = 0;
+ //       __enable_irq();
+//
+        /* 解析 4 个电机的速度（每组 6 字节：ID 3A DIR SPEED_H SPEED_L 6B）*/
+ //       int16_t s0, s1, s2, s3;
+ //       s0 = (local_buf[ 2] ? -1 : 1) * (int16_t)(((uint16_t)local_buf[ 3] << 8) | local_buf[ 4]);
+//        s1 = (local_buf[ 8] ? -1 : 1) * (int16_t)(((uint16_t)local_buf[ 9] << 8) | local_buf[10]);
+//        s2 = (local_buf[14] ? -1 : 1) * (int16_t)(((uint16_t)local_buf[15] << 8) | local_buf[16]);
+//        s3 = (local_buf[20] ? -1 : 1) * (int16_t)(((uint16_t)local_buf[21] << 8) | local_buf[22]);
+//
+//        /* FireWater 格式化并发送 */
+//        char buf[64];
+//        int len = sprintf(buf, "%d,%d,%d,%d\n", s0, s1, s2, s3);
+//        HAL_UART_Transmit(&huart5, (uint8_t *)buf, len, 100);
+//    }
+//    else
+//   {
+//       taskEXIT_CRITICAL();
+//    }
+//}
+void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)//回调函数，其实有点拉屎了。接收电机回传的速度信息和接收上位机的命令都在这
+{
+    if (huart->Instance == USART2 && Size >= 5)
+    {
+        
+    } else if (huart->Instance == UART5)
+    {
+        uart5_rx_len = Size;
+        uart5_rx_done = 1;
+        // HAL 内部会自动重启 DMA，不需要手动调用
+    }
+	else if (huart->Instance == USART3)
+	{
+		extern uint16_t pc_rx_len;
+		extern uint8_t  pc_rx_done;
+		pc_rx_len  = Size;
+		pc_rx_done = 1;
+		HAL_UARTEx_ReceiveToIdle_DMA(&huart3, (uint8_t *)pc_rx_buf, PC_RX_BUF_SIZE);
+	}
+}
+/* HAL UART IDLE 回调：一帧数据接收完成时自动触发 */
+//void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
+//{
+//    if (huart->Instance == USART2)
+//    {
+//        rx_len = Size;
+//        rx_idle_flag = 1;
+//       // HAL_UARTEx_ReceiveToIdle_DMA(&huart2, (uint8_t *)rx_buf, RX_BUF_SIZE);
+ //   }
+//}
+

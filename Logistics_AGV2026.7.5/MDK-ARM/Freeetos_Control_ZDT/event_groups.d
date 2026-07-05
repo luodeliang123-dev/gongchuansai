@@ -1,0 +1,15 @@
+freeetos_control_zdt\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/event_groups.c
+freeetos_control_zdt\event_groups.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
+freeetos_control_zdt\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
+freeetos_control_zdt\event_groups.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
+freeetos_control_zdt\event_groups.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
+freeetos_control_zdt\event_groups.o: ../Core/Inc/FreeRTOSConfig.h
+freeetos_control_zdt\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
+freeetos_control_zdt\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h
+freeetos_control_zdt\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h
+freeetos_control_zdt\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F/portmacro.h
+freeetos_control_zdt\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h
+freeetos_control_zdt\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h
+freeetos_control_zdt\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/list.h
+freeetos_control_zdt\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h
+freeetos_control_zdt\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h
