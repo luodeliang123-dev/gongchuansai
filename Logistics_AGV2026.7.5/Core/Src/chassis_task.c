@@ -310,15 +310,14 @@ static void Chassis_ActionFinish(void)
 
 static void Chassis_ActionProcess(void)
 {
-	/*
-	 * 这个函数每 5ms 被 chassic_task 调一次。
-	 * 它不会阻塞等待电机，而是靠状态机一步一步推进。
-	 */
 	switch (chassis_action.state)
 	{
 	case CHASSIS_ACT_LINE_SEND:
 	{
 		double seg_circle;
+		float yaw_err;
+		float pid_out;
+		int32_t vw_mix;
 
 		if (chassis_action.line_remain_circle <= 0.0001)
 		{
@@ -326,53 +325,54 @@ static void Chassis_ActionProcess(void)
 			break;
 		}
 
-		/* 本次直线最多只走 CHASSIS_LINE_SEG_CIRCLE，最后一段不足就走剩余值 */
-		seg_circle = chassis_action.line_remain_circle;
-		if (seg_circle > CHASSIS_LINE_SEG_CIRCLE)
+		/* 每段发命令前算一次偏航误差，决定用 PID 混 Vw 还是兜底原地转 */
+		yaw_err = Chassis_YawError(chassis_action.line_yaw_ref, Yaw);
+
+		if (Chassis_AbsF(yaw_err) > CHASSIS_YAW_FALLBACK_DEG)
 		{
-			seg_circle = CHASSIS_LINE_SEG_CIRCLE;
+			/* 偏差超兜底阈值 → 放弃 PID，切原地自转兜底 */
+			chassis_action.pid_integral   = 0.0f;
+			chassis_action.pid_last_error = 0.0f;
+			chassis_action.turn_target_yaw = chassis_action.line_yaw_ref;
+			chassis_action.after_turn = CHASSIS_AFTER_TURN_LINE_SEND;
+			chassis_action.state = CHASSIS_ACT_TURN_SEND;
+			break;
 		}
 
-		/* 直线段只发 Vx/Vy，运动中不做修正 */
-		Chassis_SendPositionCmd(chassis_action.line_vx, chassis_action.line_vy, 0, seg_circle);
+		/* PID: Vw = Kp*err + Ki*∫err + Kd*(err - last_err) */
+		chassis_action.pid_integral += yaw_err;
+		pid_out = CHASSIS_VW_MIX_KP * yaw_err
+		        + CHASSIS_VW_MIX_KI * chassis_action.pid_integral
+		        + CHASSIS_VW_MIX_KD * (yaw_err - chassis_action.pid_last_error);
+		chassis_action.pid_last_error = yaw_err;
 
-		/* 已经发出去的直线圈数从剩余量里扣掉 */
+		/* 限幅 → 转整型，正偏差 Vw 正 */
+		if      (pid_out >  CHASSIS_VW_MIX_MAX) vw_mix =  CHASSIS_VW_MIX_MAX;
+		else if (pid_out < -CHASSIS_VW_MIX_MAX) vw_mix = -CHASSIS_VW_MIX_MAX;
+		else                                     vw_mix = (int32_t)pid_out;
+
+		seg_circle = chassis_action.line_remain_circle;
+		if (seg_circle > CHASSIS_LINE_SEG_CIRCLE)
+			seg_circle = CHASSIS_LINE_SEG_CIRCLE;
+
+		Chassis_SendPositionCmd(chassis_action.line_vx, chassis_action.line_vy, vw_mix, seg_circle);
+
 		chassis_action.line_remain_circle -= seg_circle;
 		chassis_action.state = CHASSIS_ACT_LINE_WAIT;
 		break;
 	}
 
 	case CHASSIS_ACT_LINE_WAIT:
-		/* 等选中的那个“预计最慢电机”到位，motor_down 由电机回传置 1 */
+		/* 到位后直接走下一段，偏航已在 LINE_SEND 用 PID 处理 */
 		if (motor_down)
 		{
 			motor_down = 0;
-			chassis_action.state = CHASSIS_ACT_LINE_CHECK_YAW;
-		}
-		break;	
-
-	case CHASSIS_ACT_LINE_CHECK_YAW:
-	{
-		/* 直线段结束后用当前 Yaw 和锁定航向比较 */
-		float yaw_err = Chassis_YawError(chassis_action.line_yaw_ref, Yaw);
-
-		/* 偏差大就原地修正，小偏差直接走下一段 */
-		if (Chassis_AbsF(yaw_err) > CHASSIS_YAW_DEADBAND_DEG)
-		{
-			chassis_action.turn_target_yaw = chassis_action.line_yaw_ref;
-			chassis_action.after_turn = CHASSIS_AFTER_TURN_LINE_SEND;
-			chassis_action.state = CHASSIS_ACT_TURN_SEND;
-		}
-		else
-		{
 			chassis_action.state = CHASSIS_ACT_LINE_SEND;
 		}
 		break;
-	}
 
 	case CHASSIS_ACT_TURN_SEND:
 	{
-		/* 转向修正：每次转固定圈数，误差在阈值内即完成 */
 		float yaw_err = Chassis_YawError(chassis_action.turn_target_yaw, Yaw);
 		int32_t vw;
 
@@ -389,7 +389,6 @@ static void Chassis_ActionProcess(void)
 			break;
 		}
 
-		/* 方向由误差正负决定，每次固定转 CHASSIS_TURN_FIXED_CIRCLE 圈 */
 		vw = (yaw_err > 0.0f) ? CHASSIS_TURN_SPEED : -CHASSIS_TURN_SPEED;
 		vw *= CHASSIS_TURN_DIR;
 
@@ -399,13 +398,14 @@ static void Chassis_ActionProcess(void)
 	}
 
 	case CHASSIS_ACT_TURN_WAIT:
-		/* 等这一小段原地转向到位 */
 		if (motor_down)
 		{
 			motor_down = 0;
-			/* 直线纠偏只修一次就回去走直线；独立转向则继续检查误差 */
 			if (chassis_action.after_turn == CHASSIS_AFTER_TURN_LINE_SEND)
 			{
+				/* 原地纠偏完成后清 PID 积分，直线重新开始 */
+				chassis_action.pid_integral   = 0.0f;
+				chassis_action.pid_last_error = 0.0f;
 				chassis_action.state = CHASSIS_ACT_LINE_SEND;
 			}
 			else
