@@ -173,6 +173,9 @@ void Chassis_MoveHoldYawStart(int32_t vx, int32_t vy, double total_circle)
 	chassis_action.line_yaw_ref = Yaw;
 	chassis_action.turn_target_yaw = Yaw;
 
+	chassis_action.pid_integral   = 0.0f;  /* PID 积分清零，新动作重新开始 */
+	chassis_action.pid_last_error = 0.0f;
+
 	motor_down = 0;
 	motor_in_pos = 0;
 }
