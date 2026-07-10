@@ -16,19 +16,19 @@
         {
             "name": "Freeetos_Control_ZDT",
             "includePath": [
-                "e:\\HALproject\\Logistics_AGV\\Core\\Inc",
-                "e:\\HALproject\\Logistics_AGV\\Drivers\\STM32F4xx_HAL_Driver\\Inc",
-                "e:\\HALproject\\Logistics_AGV\\Drivers\\STM32F4xx_HAL_Driver\\Inc\\Legacy",
-                "e:\\HALproject\\Logistics_AGV\\Middlewares\\Third_Party\\FreeRTOS\\Source\\include",
-                "e:\\HALproject\\Logistics_AGV\\Middlewares\\Third_Party\\FreeRTOS\\Source\\CMSIS_RTOS_V2",
-                "e:\\HALproject\\Logistics_AGV\\Middlewares\\Third_Party\\FreeRTOS\\Source\\portable\\RVDS\\ARM_CM4F",
-                "e:\\HALproject\\Logistics_AGV\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include",
-                "e:\\HALproject\\Logistics_AGV\\Drivers\\CMSIS\\Include",
-                "e:\\HALproject\\Logistics_AGV\\MDK-ARM",
-                "e:\\HALproject\\Logistics_AGV\\Core\\Src",
-                "e:\\HALproject\\Logistics_AGV\\Drivers\\STM32F4xx_HAL_Driver\\Src",
-                "e:\\HALproject\\Logistics_AGV\\Middlewares\\Third_Party\\FreeRTOS\\Source",
-                "e:\\HALproject\\Logistics_AGV\\Middlewares\\Third_Party\\FreeRTOS\\Source\\portable\\MemMang"
+                "e:\\HALproject\\ldl_gongchuangsai\\ldl_gongchuangsai\\Logistics_AGV2026.7.5\\Core\\Inc",
+                "e:\\HALproject\\ldl_gongchuangsai\\ldl_gongchuangsai\\Logistics_AGV2026.7.5\\Drivers\\STM32F4xx_HAL_Driver\\Inc",
+                "e:\\HALproject\\ldl_gongchuangsai\\ldl_gongchuangsai\\Logistics_AGV2026.7.5\\Drivers\\STM32F4xx_HAL_Driver\\Inc\\Legacy",
+                "e:\\HALproject\\ldl_gongchuangsai\\ldl_gongchuangsai\\Logistics_AGV2026.7.5\\Middlewares\\Third_Party\\FreeRTOS\\Source\\include",
+                "e:\\HALproject\\ldl_gongchuangsai\\ldl_gongchuangsai\\Logistics_AGV2026.7.5\\Middlewares\\Third_Party\\FreeRTOS\\Source\\CMSIS_RTOS_V2",
+                "e:\\HALproject\\ldl_gongchuangsai\\ldl_gongchuangsai\\Logistics_AGV2026.7.5\\Middlewares\\Third_Party\\FreeRTOS\\Source\\portable\\RVDS\\ARM_CM4F",
+                "e:\\HALproject\\ldl_gongchuangsai\\ldl_gongchuangsai\\Logistics_AGV2026.7.5\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include",
+                "e:\\HALproject\\ldl_gongchuangsai\\ldl_gongchuangsai\\Logistics_AGV2026.7.5\\Drivers\\CMSIS\\Include",
+                "e:\\HALproject\\ldl_gongchuangsai\\ldl_gongchuangsai\\Logistics_AGV2026.7.5\\MDK-ARM",
+                "e:\\HALproject\\ldl_gongchuangsai\\ldl_gongchuangsai\\Logistics_AGV2026.7.5\\Core\\Src",
+                "e:\\HALproject\\ldl_gongchuangsai\\ldl_gongchuangsai\\Logistics_AGV2026.7.5\\Drivers\\STM32F4xx_HAL_Driver\\Src",
+                "e:\\HALproject\\ldl_gongchuangsai\\ldl_gongchuangsai\\Logistics_AGV2026.7.5\\Middlewares\\Third_Party\\FreeRTOS\\Source",
+                "e:\\HALproject\\ldl_gongchuangsai\\ldl_gongchuangsai\\Logistics_AGV2026.7.5\\Middlewares\\Third_Party\\FreeRTOS\\Source\\portable\\MemMang"
             ],
             "defines": [
                 "USE_HAL_DRIVER",

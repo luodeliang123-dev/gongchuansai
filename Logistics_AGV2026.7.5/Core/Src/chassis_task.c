@@ -68,16 +68,15 @@ void Move_Transfrom(double Vx, double Vy, double Vw);
 
 /*
  * 底盘动作状态机。
- * 这里没有做连续 PID，也没有 5ms 不停刷新目标位置。
- * 思路是：发一小段位置命令 -> 等到位 -> 看 IMU -> 必要时原地修正 -> 再发下一小段。
+ * 直线行走时每段混入 PID 算出的 Vw 主动修正偏航，
+ * 偏差超兜底阈值才走原地自转。不再需要单独的查偏航状态。
  */
 typedef enum
 {
 	CHASSIS_ACT_IDLE = 0,       /* 空闲，没有动作 */
-	CHASSIS_ACT_LINE_SEND,      /* 发送一小段直线位置命令 */
+	CHASSIS_ACT_LINE_SEND,      /* 发送一小段直线位置命令（含 PID Vw 混合） */
 	CHASSIS_ACT_LINE_WAIT,      /* 等这一小段直线到位 */
-	CHASSIS_ACT_LINE_CHECK_YAW, /* 直线段结束后检查 Yaw 是否偏航 */
-	CHASSIS_ACT_TURN_SEND,      /* 发送一小段原地转向命令 */
+	CHASSIS_ACT_TURN_SEND,      /* 发送一小段原地转向命令（兜底用） */
 	CHASSIS_ACT_TURN_WAIT,      /* 等这一小段转向到位 */
 	CHASSIS_ACT_DONE            /* 动作完成，等待上层读取完成标志 */
 } ChassisActionState;
@@ -103,7 +102,7 @@ typedef struct
 {
 	uint8_t active;                 /* 动作运行标志：1=当前有底盘动作正在执行，0=空闲 */
 	uint8_t done;                   /* 动作完成标志：1=动作已完成，remote_task 可据此切换到下一状态 */
-	ChassisActionState state;       /* 当前状态机状态：决定本次调度执行直线、等待、检查 Yaw 还是转向 */
+	ChassisActionState state;       /* 当前状态机状态：直线（含 PID）→ 等待 → 或兜底转向 */
 	ChassisAfterTurn after_turn;    /* 转向后的去向：独立转向则 DONE，直线纠偏则回 LINE_SEND */
 
 	int32_t line_vx;                /* 直线动作的 Vx 速度，由 Chassis_MoveHoldYawStart() 传入 */
@@ -112,6 +111,8 @@ typedef struct
 	float line_yaw_ref;             /* 直线动作锁定航向，启动直线时等于当前 Yaw */
 
 	float turn_target_yaw;          /* 当前转向目标角度，可能是独立转向目标，也可能是直线纠偏目标 */
+	float pid_integral;             /* PID 积分累加器：跨段累积偏航误差 */
+	float pid_last_error;           /* PID 上一次误差：用于微分项 */
 } ChassisAction;
 
 static ChassisAction chassis_action = {0}; /* 底盘动作上下文，所有动作标志和目标都存在这里 */
