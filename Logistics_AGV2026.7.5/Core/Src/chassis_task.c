@@ -18,22 +18,24 @@
 	 * CHASSIS_LINE_SEG_CIRCLE:
 	 *   直线保持航向时，每次只走多少圈（电机圈数）。越小越准，但停顿越明显。
 	 *
-	 * CHASSIS_YAW_DEADBAND_DEG:
-	 *   直线偏航死区（度）：每段直线走完后，如果航向误差小于此值就不修正。
-	 *   偏差大于此值则进入原地转向修正（TURN_SEND）。
+	 * CHASSIS_VW_MIX_KP / KI / KD:
+	 *   直线行走时 PID 混入 Vw 修正偏航的增益。
+	 *   P 项 = Kp × 当前偏航偏差（°）
+	 *   I 项 = Ki × 偏差积分（消除持续偏置）
+	 *   D 项 = Kd × 偏差变化量（抑制振荡）
+	 *   Vw = P + I + D，限幅 ±CHASSIS_VW_MIX_MAX
+	 *
+	 * CHASSIS_VW_MIX_MAX:
+	 *   PID 输出 Vw 的上限/下限，防止急转弯。
+	 *
+	 * CHASSIS_YAW_FALLBACK_DEG:
+	 *   兜底阈值：偏航偏差超过此值放弃 PID，切回原地自转修正。
 	 *
 	 * CHASSIS_TURN_FINISH_DEG:
 	 *   原地转向完成阈值（度）：当前 Yaw 与目标角偏差小于此值即认为转向完成。
 	 *
-	 * CHASSIS_TURN_STEP_MAX_DEG:
-	 *   原地转向单次修正最大角度（度）：防止一次修正转过头。
-	 *
-	 * CHASSIS_TURN_STEP_MIN_DEG:
-	 *   原地转向单次修正最小角度（度）：防止电机圈数太小动不起来。
-	 *
-	 * CHASSIS_TURN_CIRCLE_PER_DEG:
-	 *   原地转向时，底盘转 1 度需要电机走多少圈。必须实测标定。
-	 *   标定方法：电机走 N 圈，记录 IMU Yaw 变化量 M 度，则本值 = N / M。
+	 * CHASSIS_TURN_FIXED_CIRCLE:
+	 *   每次原地修正固定转多少圈，不依赖角度标定。
 	 *
 	 * CHASSIS_TURN_SPEED:
 	 *   原地转向时底盘 Vw 速度。调大转得快但可能过冲，调小转得稳。
@@ -42,12 +44,16 @@
 	 *   转向方向修正：1 = 正向，-1 = 反向。
 	 *   如果 Chassis_TurnRelativeStart(90) 实际往反方向转，就改成 -1。
 	 */
-	#define CHASSIS_LINE_SEG_CIRCLE      0.5
-	#define CHASSIS_YAW_DEADBAND_DEG     50.0f
-	#define CHASSIS_TURN_FINISH_DEG      5.0f
-	#define CHASSIS_TURN_FIXED_CIRCLE    0.08    /* 每次原地修正固定转多少圈，不依赖角度标定 */
-	#define CHASSIS_TURN_SPEED           10
-	#define CHASSIS_TURN_DIR             1
+	#define CHASSIS_LINE_SEG_CIRCLE      0.5     /* 每段直线电机圈数 */
+	#define CHASSIS_VW_MIX_KP            0.5f    /* PID P 增益 */
+	#define CHASSIS_VW_MIX_KI            0.02f   /* PID I 增益 */
+	#define CHASSIS_VW_MIX_KD            0.1f    /* PID D 增益 */
+	#define CHASSIS_VW_MIX_MAX           10      /* Vw 混合上限 */
+	#define CHASSIS_YAW_FALLBACK_DEG     30.0f   /* 兜底阈值：超此值切原地自转 */
+	#define CHASSIS_TURN_FINISH_DEG      5.0f    /* 转向完成阈值 */
+	#define CHASSIS_TURN_FIXED_CIRCLE    0.08    /* 每次原地修正圈数 */
+	#define CHASSIS_TURN_SPEED           10      /* 转向速度 */
+	#define CHASSIS_TURN_DIR             1       /* 转向方向 */
 
 static double TargetA, TargetB, TargetC, TargetD;
 static double Car_H = 2;     /* 轴距，单位 dm */
