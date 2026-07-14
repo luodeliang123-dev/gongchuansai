@@ -22,7 +22,7 @@
 ```text
 IDLE
 LINE_SEND -> LINE_WAIT -> LINE_SEND ... -> DONE
-LINE_SEND -> RECOVER_SEND -> RECOVER_WAIT -> RECOVER_SEND ... -> LINE_SEND
+LINE_SEND -> RECOVER_SEND -> RECOVER_WAIT -> LINE_SEND
 TURN_SEND -> TURN_WAIT -> TURN_SEND ... -> DONE
 ```
 
@@ -30,6 +30,7 @@ TURN_SEND -> TURN_WAIT -> TURN_SEND ... -> DONE
 - `Chassis_ActionDone()` 仅在 `DONE` 状态返回 1。
 - `Chassis_ActionStop()` 将任意状态切换为 `IDLE`。
 - 独立转向使用 `TURN_*`；直线纠偏使用 `RECOVER_*`，因此不再需要 `after_turn`。
+- 直线纠偏保持现有策略：每次只发送一个固定转向小段，到位后回到 `LINE_SEND`；如果偏航仍超过 30 度，下一次 `LINE_SEND` 会再次进入纠偏。
 - 删除 `active`、`done` 和 `after_turn` 字段。
 
 `ChassisAction` 仅保留运动所需数据：状态、直线速度、剩余圈数、直线参考航向、转向目标航向和 PID 积分/上次误差。
