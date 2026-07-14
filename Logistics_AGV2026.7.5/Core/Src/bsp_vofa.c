@@ -18,6 +18,36 @@ volatile uint8_t  uart2_rx_buf[UART2_RX_BUF_SIZE];
 volatile uint16_t uart2_rx_len;
 volatile uint8_t  uart2_rx_done;
 
+float   vofa_data[VOFA_CH_NUM] = {0};
+uint8_t vofa_tx_buf[VOFA_CH_NUM * 4 + 4];
+
+static const uint8_t tail[4] = {0x00, 0x00, 0x80, 0x7F};  // JustFloat֡β
+
+
+
+
+/* ��ʼ������֡βд����bufferĩβ��ֻдһ�� */
+void Vofa_Init(void)
+{
+	
+    memcpy(vofa_tx_buf + VOFA_CH_NUM * 4, tail, 4);
+}
+
+/* ���ڵ��ã������� �� ��DMA */
+void Vofa_Send(void)
+{
+	if (huart5.gState != HAL_UART_STATE_READY)
+        return;  // ��һ�η���δ��ɣ���������
+	
+	vofa_data[0] = 0;
+	vofa_data[1] = 0;
+	vofa_data[2] = 0;
+	vofa_data[3] = 0;
+	vofa_data[4] = 0;
+	vofa_data[5] = 0;
+    memcpy(vofa_tx_buf, vofa_data, VOFA_CH_NUM * 4);
+    HAL_UART_Transmit_DMA(&huart5, vofa_tx_buf, sizeof(vofa_tx_buf));
+}
 
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)//回调函数，其实有点拉屎了。接收电机回传的速度信息和接收上位机的命令都在这
 {

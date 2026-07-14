@@ -50,5 +50,4 @@ freeetos_control_zdt\chassis_task.o: ../Core/Inc/bsp_vofa.h
 freeetos_control_zdt\chassis_task.o: ../Core/Inc/remote.h
 freeetos_control_zdt\chassis_task.o: ../Core/Inc/remote_task.h
 freeetos_control_zdt\chassis_task.o: ../Core/Inc/IMU_task.h
-freeetos_control_zdt\chassis_task.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
 freeetos_control_zdt\chassis_task.o: ../Core/Inc/PC_rx.h

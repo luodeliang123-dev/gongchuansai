@@ -16,12 +16,19 @@
 #include "Sevor.h"
 
 float Roll,Pitch,Yaw;
+float Yaw_Zero = 0.0f;
+uint8_t imu_ready = 0;
 void IMU_task(void *argument)
 {
 	
 	while(1)
 	{
 		IMU_read(&Roll,&Pitch,&Yaw);
+		if (!imu_ready)
+		{
+			Yaw_Zero = Yaw;
+			imu_ready = 1;
+		}
 		osDelay(5);
 	}
 		

@@ -1,7 +1,5 @@
 freeetos_control_zdt\imu_task.o: ..\Core\Src\IMU_task.c
 freeetos_control_zdt\imu_task.o: ../Core/Inc/IMU_task.h
-freeetos_control_zdt\imu_task.o: ../Core/Inc/imu.h
-freeetos_control_zdt\imu_task.o: ../Core/Inc/chassis_task.h
 freeetos_control_zdt\imu_task.o: ../Core/Inc/main.h
 freeetos_control_zdt\imu_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
 freeetos_control_zdt\imu_task.o: ../Core/Inc/stm32f4xx_hal_conf.h
@@ -36,6 +34,8 @@ freeetos_control_zdt\imu_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_h
 freeetos_control_zdt\imu_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h
 freeetos_control_zdt\imu_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 freeetos_control_zdt\imu_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
+freeetos_control_zdt\imu_task.o: ../Core/Inc/imu.h
+freeetos_control_zdt\imu_task.o: ../Core/Inc/chassis_task.h
 freeetos_control_zdt\imu_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
 freeetos_control_zdt\imu_task.o: ../Core/Inc/FreeRTOSConfig.h
 freeetos_control_zdt\imu_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h

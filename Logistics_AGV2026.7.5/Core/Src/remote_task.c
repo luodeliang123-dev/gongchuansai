@@ -56,7 +56,7 @@
 /* 起点到二维码区的底盘直行距离，单位：电机圈数，需要按实际场地调 */
 #define START_TO_QRCODE_CIRCLE  10
 
-volatile static uint8_t start_to_qrcode_started = 0; /* START_TO_QRCode 状态的动作启动标志：0=还没启动底盘动作，1=已启动，避免 10ms 循环里重复启动 */
+uint8_t start_to_qrcode_started = 0; /* START_TO_QRCode 状态的动作启动标志：0=还没启动底盘动作，1=已启动，避免 10ms 循环里重复启动 */
 
 
 
@@ -78,19 +78,19 @@ void remote_task(void *argument)
 				Remote_Yaw_Route(30, 10, yaw_out);
 				Remote_Pit_Route(10, 1, PIT_Middle);
 
-				/* 底盘动作只启动一次，后续由 chassis_task 分段执行和航向修正 */
-//				if (start_to_qrcode_started == 0)
-//				{
-//					Chassis_MoveHoldYawStart(50, 0, START_TO_QRCODE_CIRCLE);
-////					Chassis_TurnRelativeStart(90);
-//					start_to_qrcode_started = 1;
-//				}
-				if(pc_chassis_ready == 1)
+				/* Chassis_Move 非阻塞，支持新命令抢占，底盘任务负责分段执行和航向修正 */
+				if (start_to_qrcode_started == 0)
 				{
-					pc_chassis_ready = 0;
-					Chassis_MoveHoldYawStart(pc_vx, pc_vy, pc_circle);
-
+					Chassis_Move(20, 0, START_TO_QRCODE_CIRCLE);
+//					Chassis_Turn(90);
+					start_to_qrcode_started = 1;
 				}
+//				if(pc_chassis_ready == 1)
+//				{
+//					pc_chassis_ready = 0;
+//					Chassis_Move(pc_vx, pc_vy, pc_circle);
+
+//				}
 				if (pc_grip_ready == 1) 
 					{
 						Remote_Clip(Clip_Angle_Close);   // 抓
@@ -101,12 +101,11 @@ void remote_task(void *argument)
 						pc_grip_ready = 0;
 					}
 					
-//				if (Chassis_ActionDone())
-//				{
-//					sport_remote = Scan_QRCode;
-//					start_to_qrcode_started = 0;
-//					motor_down = 0;
-//				}
+				if (Chassis_Done())
+				{
+					sport_remote = Scan_QRCode;
+					start_to_qrcode_started = 0;
+				}
 			}
 			break;
 			case(Scan_QRCode):
@@ -122,10 +121,9 @@ void remote_task(void *argument)
 			case(QRCode_TO_Plate):
 			{
 
-				if (motor_in_pos == 1)
+				if (Chassis_Done())
 				{
 					sport_remote = PLATE_Pick_FIRST;
-					motor_in_pos = 0;
 				}
 			}
 			break;
@@ -142,10 +140,9 @@ void remote_task(void *argument)
 			case(Plate_To_Placement1_First):
 			{
 
-				if (motor_in_pos == 1)
+				if (Chassis_Done())
 				{
 					sport_remote = Placement1_Stand_First;
-					motor_in_pos = 0;
 				}
 			}
 			break;
@@ -172,10 +169,9 @@ void remote_task(void *argument)
 			case(Placement1_To_Placement2):
 			{
 
-				if (motor_in_pos == 1)
+				if (Chassis_Done())
 				{
 					sport_remote = Placement2_Stand;
-					motor_in_pos = 0;
 				}
 			}
 			break;
@@ -192,10 +188,9 @@ void remote_task(void *argument)
 			case(Placement2_TO_Plate):
 			{
 
-				if (motor_in_pos == 1)
+				if (Chassis_Done())
 				{
 					sport_remote = Plate_Pick_Second;
-					motor_in_pos = 0;
 				}
 			}
 			break;
@@ -212,10 +207,9 @@ void remote_task(void *argument)
 			case(Plate_To_Placement1_Second):
 			{
 
-				if (motor_in_pos == 1)
+				if (Chassis_Done())
 				{
 					sport_remote = Placement1_Stand_Second;
-					motor_in_pos = 0;
 				}
 			}
 			break;
@@ -242,10 +236,9 @@ void remote_task(void *argument)
 			case(Placement1_To_Placement2_Second):
 			{
 
-				if (motor_in_pos == 1)
+				if (Chassis_Done())
 				{
 					sport_remote = Placement2_Stand_Second;
-					motor_in_pos = 0;
 				}
 			}
 			break;
@@ -262,10 +255,9 @@ void remote_task(void *argument)
 			case(Placement2_TO_START):
 			{
 
-				if (motor_in_pos == 1)
+				if (Chassis_Done())
 				{
 					sport_remote = START_TO_QRCode;
-					motor_in_pos = 0;
 				}
 			}
 			break;
